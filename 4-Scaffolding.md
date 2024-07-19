@@ -12,17 +12,19 @@ conda activate haphic
 
 #Aligning HiC reads against unitigs
 bwa index 2.hifiasm/tetra.utg.fasta
-bwa mem -t 30 -5SP 2.hifiasm/tetra.utg.fasta data/hic.R1 $hic2 | ../samblaster/samblaster | samtools view - -@ 30 -S -h -b -F 3340 -o tetrahic.bam
+bwa mem -t 30 -5SP 2.hifiasm/tetra.utg.fasta data/hic_R1.fastq  data/hic_R2.fastq  | ../samblaster/samblaster | samtools view - -@ 30 -S -h -b -F 3340 -o contighic.bam
 
 # Filter alignments with MAPQ1 and NM3
-../HapHiC/utils/filter_bam tetrahic.bam 1 --nm 3 --threads 30 | samtools view - -b -@ 30 -o filtered.tetrahic.bam
+../HapHiC/utils/filter_bam contighic.bam 1 --nm 3 --threads 30 | samtools view - -b -@ 30 -o filtered.contighic.bam
 ```
-
+Now we can feed our contigs, Hi-C alignment, and .gfa file into HapHiC for scaffolding. We must provide the number of chromosomes we are trying to create. In our case, we want to create 18 chromosomes to represent both of the historical lineages of the tetraploid.
 ```
 module load miniconda/22.11.1-1
 conda activate haphic
 
 # Use gfa coverage depth to filter out collapsed contigs
 # No need to adjust RE cut sequence bc default is DpnII
-../HapHiC/haphic pipeline 2.hifiasm/tetra.utg.fasta filtered.tetrahic.bam 18 --gfa ../../2.hifiasm/tetra/tetra.hic.p_utg.gfa
+../HapHiC/haphic pipeline 2.hifiasm/tetra.utg.fasta 4.scaffolding/filtered.contighic.bam 18 --gfa 2.hifiasm/tetra.hic.p_utg.gfa
 ```
+
+We can run stats on our scaffolds again using the assemblathon code from the 2 hifiasm section.
