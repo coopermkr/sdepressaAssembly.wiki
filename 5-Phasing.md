@@ -1,0 +1,8 @@
+SubPhaser: https://github.com/zhangrengang/SubPhaser
+
+```
+module load miniconda/22.11.1-1
+conda activate SubPhaser
+
+subphaser -k 13 -i ../../4.scaffolding/tetra/n18/04.build/tetra.scaff.top18.fasta -c final.config
+```
