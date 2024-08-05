@@ -39,15 +39,31 @@ diamond makedb -p 16 --in reference_proteomes.fasta.gz --taxonmap reference_prot
 cd -
 ```
 
-Now we can run diamond. Setting the `--outfmt 6 qseqid staxids bitscore qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore` parameter is required for  blobtoolkit:
+Now we can run diamond. If you're working with a small genome assembly, you may be able to get away with running it through Diamond as one job over a few days. If you have a lot of contigs, I recommend breaking your reference file up into smaller pieces, running them in parallel through Diamond, then combining their outputs (which are just headerless .tsv files). I did this using two scripts. First, here is a one-liner to divide your big sequencing file into smaller files. I recommend doing this in a new subdirectory to keep things tidy. Figure out how many jobs you want first, then work backwards so you're setting the minimum number of sequences per file:
+
+```
+# Source for the one-liner: https://www.biostars.org/p/13270/#13281
+awk 'BEGIN {n_seq=0;} /^>/ {if(n_seq%50==0){file=sprintf("myseq%d.fa",n_seq);} print >> file; n_seq++; next;} { print >> file; }' < ../tetra.utg.fasta
+```
+
+Next here is diamond.sh script. Note that setting the `--outfmt 6 qseqid staxids bitscore qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore` parameter is required for  blobtoolkit:
 ```
 module load diamond/2.1.7+py2.7.18
 
 #Align assembly against the database
-diamond blastx --verbose --threads 60 --query $in --db ../reference_proteomes.dmnd --outfmt 6 qseqid staxids bitscore qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore --sensitive --max-target-seqs 1 --evalue 1e-25 > diamond.$in.out
+diamond blastx --verbose --threads 10 --query ${1} --db ../reference_proteomes.dmnd --outfmt 6 qseqid staxids bitscore qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore --sensitive --max-target-seqs 1 --evalue 1e-25 > ${1}.diamond.out
 ```
 
-Once we have our diamond blast results, we can load all of our hits into blobtoolkit:
+And finally here is the submission for loop. You can also do this as an array, but I find it easier to write the for loop:
+```
+for file in split/myseq*.fa;
+do
+echo ${file}
+sbatch diamond.sh ${file}
+sleep 3
+```
+
+After blast is done, we can combine all of our results together with `cat split/*.diamond.out > tetra.utg.diamond.blastx.out` and delete our split directory. Once we have our diamond blast results, we can load all of our hits into blobtoolkit. Note that I do the whole blobtoolkit process at the same time instead of adding features a la carte:
 ```
 module load miniconda/4.11.0
 conda deactivate
