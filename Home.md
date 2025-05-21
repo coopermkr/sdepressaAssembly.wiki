@@ -10,9 +10,6 @@ Generally, my directory structures include one data folder, one scripts folder, 
 - 0.fastqc/
 - 0.nanoplot/
 - 1.profiling/
-  - kmc/
-  - smudgeplot/
-  - genomescope/
 - 2.hifiasm/
 - 3.blobplot/
 - 4.scaffolding/
@@ -21,8 +18,3 @@ Generally, my directory structures include one data folder, one scripts folder, 
 - 7.masking/
 - 8.busco/
 - 8.merqury/
-- 8.synteny/
-- 9.methylome/
-- 9.transcriptome/
-- 9.chloroplast/
-
