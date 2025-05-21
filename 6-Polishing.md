@@ -5,8 +5,6 @@ First, we need to align our raw reads against our reference:
 ```
 path=~/data
 
-module load minimap2/2.26+py3.8.12
-
 # Align pacbio reads against n18 tetra scaffolds
 minimap2 -ax map-pb -t 20 4.scaffolding/04.build/tetra.scaff.18.fasta $path/pacm56.ccs.fastq > ts18.pac.sam
 ```
