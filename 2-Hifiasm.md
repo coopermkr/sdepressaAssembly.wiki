@@ -4,11 +4,10 @@ Hifiasm is an assembler that takes multiple read types as input and outputs Hi-C
 path=~/data
 
 #Run hifiasm
-../exec/hifiasm -o tetra --n-hap 4 --hom-cov 93 --primary -s .35 --s-base .35 -t40 \
+hifiasm -o tetra --n-hap 4 --hom-cov 93 --primary -s .35 --s-base .35 -t40 \
 --h1 $path/hic_R1.fastq --h2 $path/hic_R2.fastq \
 --ul $path/nanopore.fastq \
 $path/pacbio.ccs1.fastq $path/pacbio.ccs2.fastq
-
 ```
 
 Here are what the following parameters mean:
@@ -33,6 +32,5 @@ To check the quality of your assembly see code from the Assemblathon! Copy or do
 
 Here’s a script to do both steps with assemblathon_stats.pl. These are low-power enough to run in the head node, but script is fine if you prefer. You may need to copy the perl FAlite library into the scripts/ directory and set the path to it in the assemblathon_stats.pl file:
 ```
-module load perl-compress-raw-zlib/2.081
 perl ../../scripts/assemblathon.pl tetra.utg.fasta
 ```
