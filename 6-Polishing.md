@@ -3,15 +3,17 @@ Now that we have our scaffolded, phased genome we next want to polish out any er
 First, we need to align our raw reads against our reference:
 
 ```
+path=~/data
+
 module load minimap2/2.26+py3.8.12
 
 # Align pacbio reads against n18 tetra scaffolds
-minimap2 -ax map-pb -t 20 /scratch/workspace/c_kimballrhines001_umb_edu-assembly/4.scaffolding/tetra/n18/04.build/tetra.scaff.18.fasta /work/pi_brook_moyers_umb_edu/salicornia/genomeAssembly/data/pacm56.ccs.fastq > ts18.pac.sam
+minimap2 -ax map-pb -t 20 4.scaffolding/04.build/tetra.scaff.18.fasta $path/pacm56.ccs.fastq > ts18.pac.sam
 ```
 
 Then we can provide that .sam file to Racon, which can be installed very easily here: https://github.com/lbcb-sci/racon
 ```
-../racon/build/bin/racon -t 20 /work/pi_brook_moyers_umb_edu/salicornia/genomeAssembly/data/pacm56.ccs.fastq ts18.pac.sam tetra.scaff.18.fasta > tetra.polished.fasta
+../racon/build/bin/racon -t 20 $path/pacm56.ccs.fastq ts18.pac.sam 4.scaffolding/04.build/tetra.scaff.18.fasta > tetra.polished.fasta
 ```
 
 Now we have a fasta file containing our error corrected scaffolds.
