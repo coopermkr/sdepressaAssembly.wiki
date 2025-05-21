@@ -14,7 +14,6 @@ First we use Cutadapt (version: ) to trim adaptor sequences specific to our sequ
 #Reference documentation here: #https://cutadapt.readthedocs.io/en/stable/`
 #start writing a script
 
-module load cutadapt/2.9 # You can also store your path to cutadapt as a variable if using a local install
 cutadapt -a adaptor1 -a adaptor2 -o output.fastq input.fastq
 ```
 
@@ -22,7 +21,7 @@ Then we use Fastqc to assess quality of our reads:
 
 ```
 file=FILENAME.fastq
-module load fastqc
+
 fastqc data/$file
 ```
 
@@ -31,7 +30,7 @@ Finally we use Nanoplot to create graphs of the quality and length of our long r
 Note here we set the -p parameter to either pac or nano depending on the input type of our long reads.
 ```
 file=FILENAME.fastq
-module load miniconda/4.11.0
+
 conda activate nanoplot
 
 NanoPlot --verbose --store --fastq data/$file -p pac --N50 --title pacbioReads --plots hex dot kde
