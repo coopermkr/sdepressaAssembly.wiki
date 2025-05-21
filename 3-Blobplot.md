@@ -1,6 +1,6 @@
 Note: You will have an awful time using this program.
 
-At this stage, before we move on to scaffolding we want to check our contigs for contamination. To do this we're going to use blobtoolkit: https://blobtoolkit.genomehubs.org/
+At this stage, before we move on to scaffolding we want to check our contigs for contamination. To do this we're going to use blobtoolkit: https://blobtoolkit.genomehubs.org/. Almost all of the code below relating to pulling and formatting databases is taken directly from the blobtoolkit site's wiki with minor fixes to make it work.
 
 You can provide blobtoolkit with a number of different inputs. I'm going to generate a Diamond BLAST alignment against the Uniprot database. First, we need to download the database and create a taxon identification map:
 ```
@@ -13,6 +13,7 @@ wget -q -O $UNIPROT/reference_proteomes.tar.gz \
  ftp.ebi.ac.uk/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/$(curl \
  	-vs ftp.ebi.ac.uk/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/ 2>&1 | \
  	awk '/tar.gz/ {print $9}')
+
 cd $UNIPROT
 tar xf reference_proteomes.tar.gz
 
@@ -34,7 +35,6 @@ zcat */*/*.idmapping.gz | grep "NCBI_TaxID" | awk '{print $1 "\t" $1 "\t" $3 "\t
 
 Once we have uniprot downloaded we can set diamond to create a blast database.
 ```
-module load diamond/2.1.7+py2.7.18
 diamond makedb -p 16 --in reference_proteomes.fasta.gz --taxonmap reference_proteomes.taxid_map --taxonnodes $TAXDUMP/nodes.dmp --taxonnames $TAXDUMP/names.dmp -d reference_proteomes.dmnd
 cd -
 ```
@@ -48,8 +48,6 @@ awk 'BEGIN {n_seq=0;} /^>/ {if(n_seq%50==0){file=sprintf("myseq%d.fa",n_seq);} p
 
 Next here is diamond.sh script. Note that setting the `--outfmt 6 qseqid staxids bitscore qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore` parameter is required for  blobtoolkit:
 ```
-module load diamond/2.1.7+py2.7.18
-
 #Align assembly against the database
 diamond blastx --verbose --threads 10 --query ${1} --db ../reference_proteomes.dmnd --outfmt 6 qseqid staxids bitscore qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore --sensitive --max-target-seqs 1 --evalue 1e-25 > ${1}.diamond.out
 ```
@@ -65,10 +63,6 @@ sleep 3
 
 After blast is done, we can combine all of our results together with `cat split/*.diamond.out > tetra.utg.diamond.blastx.out` and delete our split directory. Once we have our diamond blast results, we can load all of our hits into blobtoolkit. Note that I do the whole blobtoolkit process at the same time instead of adding features a la carte:
 ```
-module load miniconda/4.11.0
-conda deactivate
-conda activate /work/pi_brook_moyers_umb_edu/conda/envs/blobtoolkit-env
-
 blobtools create --fasta 2.hifiasm/tetra.utg.fasta --meta 3.blobtools/tetra.utg.yaml --taxid 549776 \
 --taxdump 3.blobtools/taxonomy_2024.03.25 \
 --hits 3.blobtools/databases/tetra.utg.diamond.blastx.out --taxrule bestsumorder \
@@ -77,9 +71,6 @@ blobtools create --fasta 2.hifiasm/tetra.utg.fasta --meta 3.blobtools/tetra.utg.
 
 Now we can create our blobtools plots:
 ```
-module load miniconda/4.11.0
-conda activate blobtoolkit-env
-
 #Run blobtools view with all three types of plots
 #blobtools view --out figures tetra.utg
 blobtools view --out figures --view cumulative tetra.utg
